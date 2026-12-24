@@ -1,7 +1,9 @@
-﻿using CleanArchitecture.Api.Infrastructure.ActionResults;
+﻿using CleanArchitecture.Api.Controllers;
+using CleanArchitecture.Api.Infrastructure.ActionResults;
 using CleanArchitecture.Application.Weather.Models;
 using CleanArchitecture.Core.Tests.Builders;
 using CleanArchitecture.Core.Weather.Entities;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CleanArchitecture.Api.Tests.Controllers
 {
@@ -50,6 +52,22 @@ namespace CleanArchitecture.Api.Tests.Controllers
             var forecast = await response.ReadAndAssertSuccessAsync<WeatherForecastDto>();
 
             forecast!.Id.Should().Be(_application.TestWeatherForecasts.First().Id);
+        }
+
+        [Theory]
+        [InlineData("Get", 200, typeof(WeatherForecastDto))]
+        [InlineData("Get", 404, typeof(Envelope))]
+        [InlineData("Delete", 404, typeof(Envelope))]
+        public void GivenWeatherForecastsController_WhenActionTakesId_ThenResponseTypeIsDocumented(string action, int statusCode, Type expectedType)
+        {
+            var method = typeof(WeatherForecastsController).GetMethod(action, new[] { typeof(Guid) })!;
+
+            var documented = method.GetCustomAttributes(typeof(ProducesResponseTypeAttribute), false)
+                .Cast<ProducesResponseTypeAttribute>()
+                .Where(e => e.StatusCode == statusCode)
+                .Select(e => e.Type);
+
+            documented.Should().Equal(expectedType);
         }
 
         [Fact]

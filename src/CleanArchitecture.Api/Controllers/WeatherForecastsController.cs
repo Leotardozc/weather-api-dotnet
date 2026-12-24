@@ -20,7 +20,7 @@ namespace CleanArchitecture.Api.Controllers
         }
 
         [HttpGet("{id}")]
-        [ProducesResponseType(typeof(List<WeatherForecastDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(WeatherForecastDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(Envelope), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Get(Guid id)
         {
@@ -58,7 +58,7 @@ namespace CleanArchitecture.Api.Controllers
 
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(typeof(Envelope), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(Envelope), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Delete(Guid id)
         {
             await _mediator.Send(new DeleteWeatherForecastCommand(id));
